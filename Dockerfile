@@ -9,10 +9,14 @@ COPY README.md /var/tmp/process_dpc_radar_retriever/
 WORKDIR /var/tmp/process_dpc_radar_retriever
 RUN pip install .
 
-# Fix PROJ database version mismatch (pyproj expects v6+, base image has v4)
-RUN apt-get update && apt-get install -y --no-install-recommends proj-bin libproj-dev && \
-    pip install --upgrade --force-reinstall pyproj && \
+# Fix PROJ version conflict: base image has PROJ v4 database, rasterio/pyproj expect v6+.
+# Install system PROJ from apt, force rasterio and pyproj to rebuild against it,
+# then override PROJ_DATA so both libraries find the updated database at runtime.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends proj-bin libproj-dev proj-data && \
+    pip install --upgrade --force-reinstall pyproj rasterio && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
+ENV PROJ_DATA=/usr/share/proj
 
 #Clean up
 RUN pip cache purge
