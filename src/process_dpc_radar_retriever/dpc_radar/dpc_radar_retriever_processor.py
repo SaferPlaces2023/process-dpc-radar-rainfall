@@ -177,12 +177,19 @@ class DPCRadarRetrieverProcessor(BaseProcessor):
         if self._lambda_client is None:
             try:
                 import boto3
+                from botocore.config import Config
             except ImportError:
                 raise StatusException(
                     StatusException.ERROR,
                     'boto3 is required for Lambda mode. Install it with: pip install boto3'
                 )
-            self._lambda_client = boto3.client('lambda', region_name=self._lambda_region)
+            # read_timeout must exceed the Lambda function timeout (600s) to avoid
+            # premature client-side disconnects during long FTP downloads.
+            self._lambda_client = boto3.client(
+                'lambda',
+                region_name=self._lambda_region,
+                config=Config(read_timeout=660, connect_timeout=10)
+            )
         return self._lambda_client
 
 
