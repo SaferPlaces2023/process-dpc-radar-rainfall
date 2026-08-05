@@ -14,8 +14,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends proj-bin libpro
     pip install --upgrade --force-reinstall pyproj && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-ADD tests /var/task/tests
-
 #Clean up
 RUN pip cache purge
 RUN apt-get remove -y git && \
